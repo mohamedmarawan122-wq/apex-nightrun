@@ -108,7 +108,7 @@ footer{display:flex;justify-content:space-between;padding:42px 6vw;font-size:9px
 <div class="done" id="done">Booked, in theory.<br><span style="font-family:Inter,sans-serif;font-weight:400;font-size:12px;color:var(--dim);line-height:1.8">This was a simulation. Nothing was stored or sent, and no car exists.</span></div>
 </div>
 </section>
-<footer><span>APEX/09 - concept grand tourer</span><span>Design study / demo</span><span>No real vehicle</span></footer>
+<footer><span>APEX/09 - concept grand tourer</span><span>Design study / demo</span><span>No real vehicle</span><span style="text-transform:none;letter-spacing:.04em">Car model: &quot;Ferrari 458 Italia&quot; by <a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6" style="color:inherit" target="_blank" rel="noopener">vicent091036</a>, CC BY 4.0</span></footer>
 </main>
 <script>
 const form=document.getElementById('form');
@@ -121,6 +121,8 @@ window.__t={beam:()=>document.getElementById('beamBtn').click()};
 <script type="module">
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -257,13 +259,22 @@ const envT=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).tex
 const car=new THREE.Group();
 const carM=new THREE.MeshPhysicalMaterial({color:0x101216,metalness:.8,roughness:.28,clearcoat:1,clearcoatRoughness:.08,envMap:envT,envMapIntensity:.9});
 const glassM=new THREE.MeshPhysicalMaterial({color:0x05070a,metalness:.9,roughness:.08,envMap:envT,envMapIntensity:1.2});
-const b1=new THREE.Mesh(new RoundedBoxGeometry(1.95,.5,4.5,6,.18),carM);b1.position.y=.62;car.add(b1);
-const b2=new THREE.Mesh(new RoundedBoxGeometry(1.62,.5,2.3,6,.2),glassM);b2.position.set(0,1.08,-.35);car.add(b2);
-const wh=new THREE.CylinderGeometry(.38,.38,.28,20);wh.rotateZ(Math.PI/2);const whM=new THREE.MeshStandardMaterial({color:0x050505,roughness:.9});
-[[-.95,.38,-1.4],[.95,.38,-1.4],[-.95,.38,1.4],[.95,.38,1.4]].forEach(p=>{const w=new THREE.Mesh(wh,whM);w.position.set(...p);car.add(w)});
-const tlM=new THREE.MeshBasicMaterial({color:0xff2a1a});
-const bar=new THREE.Mesh(new THREE.BoxGeometry(1.6,.07,.05),tlM);bar.position.set(0,.78,-2.27);car.add(bar);
-[-1,1].forEach(s=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.42,.14,.06),new THREE.MeshBasicMaterial({color:0xff4a3a}));l.position.set(s*.72,.7,-2.27);car.add(l)});
+const CARURL='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/ferrari.glb';
+const dr=new DRACOLoader();dr.setDecoderPath('https://unpkg.com/three@0.160.0/examples/jsm/libs/draco/gltf/');
+const gl=new GLTFLoader();gl.setDRACOLoader(dr);
+gl.load(CARURL,g=>{const m=g.scene;
+ m.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const mt=o.material;if(!mt)return;mt.envMap=envT;mt.envMapIntensity=1.1;
+  const n=(mt.name||'');
+  if(n==='Body_Color'){mt.color.setHex(0x7a0b10);mt.metalness=.75;mt.roughness=.28;if('clearcoat' in mt){mt.clearcoat=1;mt.clearcoatRoughness=.06}}
+  if(n==='Taillight_Glass'){mt.color.setHex(0xff0000);mt.emissive=new THREE.Color(0xff1a0a);mt.emissiveIntensity=1.2;mt.transparent=false}
+  if(n==='Turn_Signal_LED'){mt.emissive=new THREE.Color(0xff6a1a);mt.emissiveIntensity=.8}
+ });
+ const bb=new THREE.Box3().setFromObject(m);const c=bb.getCenter(new THREE.Vector3());
+ m.position.set(-c.x,-bb.min.y,-c.z);
+ const wrap=new THREE.Group();wrap.add(m);wrap.rotation.y=Math.PI;car.add(wrap);window.__carwrap=wrap;window.__carbox=bb;
+ const sz=bb.getSize(new THREE.Vector3());console.log('car size',sz.x.toFixed(2),sz.y.toFixed(2),sz.z.toFixed(2));
+ car.userData.len=sz.z;
+},undefined,e=>console.error('car load failed',e&&e.message));
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,80,50,.95)');r.addColorStop(.3,'rgba(255,50,30,.35)');r.addColorStop(1,'rgba(255,30,10,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
 const gt=glowTex();
 [-1,1].forEach(s=>{const sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.9}));sp2.scale.set(2.6,2.6,1);sp2.position.set(s*.72,.72,-2.5);car.add(sp2)});
@@ -303,7 +314,7 @@ function f(now){
  const u=scrollU;
  const sd=sideAt(Math.min(.99,Math.max(.001,u)));curve.getPointAt(u,camPos);camPos.addScaledVector(sd,1.9);
  const ahead=curve.getPointAt(Math.min(.999,u+.028),look);look.addScaledVector(sd,1.9);
- {const cu=Math.min(.998,u+.034);const cp=curve.getPointAt(cu);cp.addScaledVector(sideAt(cu),1.9);car.position.copy(cp);const fw=curve.getPointAt(Math.min(.999,cu+.01));fw.addScaledVector(sideAt(cu),1.9);car.lookAt(fw);}
+ {const cu=Math.min(.998,u+.022);const cp=curve.getPointAt(cu);cp.addScaledVector(sideAt(cu),1.9);car.position.copy(cp);const fw=curve.getPointAt(Math.min(.999,cu+.01));fw.addScaledVector(sideAt(cu),1.9);car.lookAt(fw);}
  C.position.set(camPos.x,camPos.y+1.25,camPos.z);
  C.lookAt(look.x,look.y+1.05,look.z);
  const roll=Math.sin(t*.3)*.006;C.rotation.z+=roll;
