@@ -9,6 +9,7 @@ body{background:var(--bg);color:var(--ink);font-family:Inter,sans-serif;overflow
 .scrim{position:fixed;inset:0;z-index:1;pointer-events:none;background:
  linear-gradient(90deg,rgba(7,8,10,.82),rgba(7,8,10,.28) 42%,rgba(7,8,10,0) 62%),
  linear-gradient(180deg,rgba(7,8,10,.55),rgba(7,8,10,0) 22%,rgba(7,8,10,0) 74%,rgba(7,8,10,.55))}
+body::before{content:'';position:fixed;inset:0 0 auto;height:120px;z-index:58;pointer-events:none;background:linear-gradient(#070a14 0%,#070a14 52%,#070a1400 100%)}
 nav{position:fixed;inset:0 0 auto;z-index:60;display:flex;justify-content:space-between;align-items:center;padding:22px 34px}
 nav .logo{font-family:Archivo;font-weight:800;font-size:19px;letter-spacing:.16em}
 nav button{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:10px;letter-spacing:.24em;text-transform:uppercase;padding:11px 18px;border-radius:2px;cursor:pointer;transition:.3s;backdrop-filter:blur(8px)}
@@ -116,18 +117,26 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rev').forEach(e=>io.observe(e));
 window.__t={beam:()=>document.getElementById('beamBtn').click()};
 </script>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const cv=document.getElementById('scene');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
 let PR=Math.min(devicePixelRatio,1.75);R.setPixelRatio(PR);
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 const S=new THREE.Scene();
-S.background=new THREE.Color(0x0b1220);
-S.fog=new THREE.FogExp2(0x0b1220,.02);
+(function(){const c=document.createElement('canvas');c.width=4;c.height=512;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,512);
+ gr.addColorStop(0,'#05070f');gr.addColorStop(.35,'#141a3a');gr.addColorStop(.55,'#4a2a5c');gr.addColorStop(.66,'#c4506a');gr.addColorStop(.72,'#ff9a5a');gr.addColorStop(.76,'#2a1a30');gr.addColorStop(1,'#0a0c14');
+ g.fillStyle=gr;g.fillRect(0,0,4,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;S.background=t})();
+S.fog=new THREE.FogExp2(0x2a2038,.016);
 const C=new THREE.PerspectiveCamera(52,1,.1,400);
-function rs(){R.setSize(cv.clientWidth||1,cv.clientHeight||1,false);C.aspect=(cv.clientWidth||1)/(cv.clientHeight||1);C.updateProjectionMatrix()}
+function rs(){R.setSize(cv.clientWidth||1,cv.clientHeight||1,false);window.comp&&comp.setSize(cv.clientWidth||1,cv.clientHeight||1);C.aspect=(cv.clientWidth||1)/(cv.clientHeight||1);C.updateProjectionMatrix()}
 addEventListener('resize',rs);rs();
 const mob=()=>innerWidth<900;
 
@@ -162,7 +171,7 @@ const lc=document.createElement('canvas');lc.width=32;lc.height=256;const lx=lc.
 lx.fillStyle='#262b33';lx.fillRect(0,0,32,256);
 lx.fillStyle='#e8e2d2';lx.fillRect(14,0,4,120);
 const laneTex=new THREE.CanvasTexture(lc);laneTex.wrapS=laneTex.wrapT=THREE.RepeatWrapping;laneTex.repeat.set(1,1);
-const road=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0x2a2e35,roughness:.55,metalness:.1,side:THREE.DoubleSide,emissive:0x232933,emissiveIntensity:1}));
+const road=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0x2a2e35,roughness:.16,metalness:.45,side:THREE.DoubleSide,emissive:0x1b222d,emissiveIntensity:1}));
 S.add(road);
 /* edge lines */
 function edge(off,col){
@@ -243,6 +252,38 @@ const trailMat=new THREE.LineBasicMaterial({color:0xff8f5a,transparent:true,opac
 const trails=new THREE.LineSegments(trailGeo,trailMat);S.add(trails);
 const tr=[];
 for(let i=0;i<TN;i++)tr.push({u:Math.random(),side:Math.random()<.5?-1:1,off:1.5+Math.random()*2.2,len:.6+Math.random()*1.6});
+/* lead car */
+const envT=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+const car=new THREE.Group();
+const carM=new THREE.MeshPhysicalMaterial({color:0x101216,metalness:.8,roughness:.28,clearcoat:1,clearcoatRoughness:.08,envMap:envT,envMapIntensity:.9});
+const glassM=new THREE.MeshPhysicalMaterial({color:0x05070a,metalness:.9,roughness:.08,envMap:envT,envMapIntensity:1.2});
+const b1=new THREE.Mesh(new RoundedBoxGeometry(1.95,.5,4.5,6,.18),carM);b1.position.y=.62;car.add(b1);
+const b2=new THREE.Mesh(new RoundedBoxGeometry(1.62,.5,2.3,6,.2),glassM);b2.position.set(0,1.08,-.35);car.add(b2);
+const wh=new THREE.CylinderGeometry(.38,.38,.28,20);wh.rotateZ(Math.PI/2);const whM=new THREE.MeshStandardMaterial({color:0x050505,roughness:.9});
+[[-.95,.38,-1.4],[.95,.38,-1.4],[-.95,.38,1.4],[.95,.38,1.4]].forEach(p=>{const w=new THREE.Mesh(wh,whM);w.position.set(...p);car.add(w)});
+const tlM=new THREE.MeshBasicMaterial({color:0xff2a1a});
+const bar=new THREE.Mesh(new THREE.BoxGeometry(1.6,.07,.05),tlM);bar.position.set(0,.78,-2.27);car.add(bar);
+[-1,1].forEach(s=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.42,.14,.06),new THREE.MeshBasicMaterial({color:0xff4a3a}));l.position.set(s*.72,.7,-2.27);car.add(l)});
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,80,50,.95)');r.addColorStop(.3,'rgba(255,50,30,.35)');r.addColorStop(1,'rgba(255,30,10,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+const gt=glowTex();
+[-1,1].forEach(s=>{const sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.9}));sp2.scale.set(2.6,2.6,1);sp2.position.set(s*.72,.72,-2.5);car.add(sp2)});
+const pool=new THREE.Mesh(new THREE.PlaneGeometry(4.5,7),new THREE.MeshBasicMaterial({map:gt,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.55,color:0xff4030}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.03,-5);car.add(pool);
+const bl=new THREE.PointLight(0xff3020,6,14,2);bl.position.set(0,.8,-3);car.add(bl);
+S.add(car);
+/* wet-road reflection streaks of rail reflectors */
+const sc2=document.createElement('canvas');sc2.width=16;sc2.height=128;const sg2=sc2.getContext('2d');const lg=sg2.createLinearGradient(0,0,0,128);lg.addColorStop(0,'rgba(255,217,160,.8)');lg.addColorStop(1,'rgba(255,217,160,0)');sg2.fillStyle=lg;sg2.fillRect(0,0,16,128);
+const streakM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc2),transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,opacity:.22});
+const streaks=new THREE.InstancedMesh(new THREE.PlaneGeometry(.14,.9),streakM,REFS*2);streaks.renderOrder=5;streaks.frustumCulled=false;
+let si=0;for(let i=0;i<REFS;i++){const u=i/(REFS-1);const p=curve.getPointAt(u);const n=frames.normals[i%SEG];
+ [-1,1].forEach(s=>{const q=p.clone().addScaledVector(n,s*(W-.25));dummy.position.set(q.x,q.y-.5,q.z);dummy.rotation.set(0,0,0);dummy.updateMatrix();streaks.setMatrixAt(si++,dummy.matrix)})}
+S.add(streaks);
+const trailMat2=new THREE.LineBasicMaterial({color:0xff8f5a,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthTest:false});
+const trails2=new THREE.LineSegments(new THREE.BufferGeometry(),trailMat2);trails2.frustumCulled=false;trails2.renderOrder=5;
+const tp2=new Float32Array(TN*6);trails2.geometry.setAttribute('position',new THREE.BufferAttribute(tp2,3));S.add(trails2);
+/* post */
+const comp=window.comp=new EffectComposer(R);comp.setSize(cv.clientWidth||1,cv.clientHeight||1);comp.addPass(new RenderPass(S,C));
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.75,.55,.82);if(!mob())comp.addPass(bloom);comp.addPass(new OutputPass());
+function sideAt(u){const t=curve.getTangentAt(u);return new THREE.Vector3().crossVectors(t,new THREE.Vector3(0,1,0)).normalize()}
 /* interaction */
 let beamOn=false;
 document.getElementById('beamBtn').addEventListener('click',e=>{
@@ -260,8 +301,9 @@ function f(now){
  const target=Math.min(.92,Math.max(0,window.scrollY/maxScroll*.95));
  scrollU+=(target-scrollU)*.06;
  const u=scrollU;
- curve.getPointAt(u,camPos);
- const ahead=curve.getPointAt(Math.min(.999,u+.028),look);
+ const sd=sideAt(Math.min(.99,Math.max(.001,u)));curve.getPointAt(u,camPos);camPos.addScaledVector(sd,1.9);
+ const ahead=curve.getPointAt(Math.min(.999,u+.028),look);look.addScaledVector(sd,1.9);
+ {const cu=Math.min(.998,u+.034);const cp=curve.getPointAt(cu);cp.addScaledVector(sideAt(cu),1.9);car.position.copy(cp);const fw=curve.getPointAt(Math.min(.999,cu+.01));fw.addScaledVector(sideAt(cu),1.9);car.lookAt(fw);}
  C.position.set(camPos.x,camPos.y+1.25,camPos.z);
  C.lookAt(look.x,look.y+1.05,look.z);
  const roll=Math.sin(t*.3)*.006;C.rotation.z+=roll;
@@ -294,9 +336,10 @@ function f(now){
   arr[i*6+3]=p2.x;arr[i*6+4]=p2.y+.55;arr[i*6+5]=p2.z;
  }
  trailGeo.attributes.position.needsUpdate=true;
+ {const a2=trails2.geometry.attributes.position.array;for(let i=0;i<TN;i++){const ry=curve.getPointAt(Math.min(.999,tr[i].u));const dy=(arr[i*6+1]-ry.y)*2;a2[i*6]=arr[i*6];a2[i*6+1]=arr[i*6+1]-dy;a2[i*6+2]=arr[i*6+2];a2[i*6+3]=arr[i*6+3];a2[i*6+4]=arr[i*6+4]-dy;a2[i*6+5]=arr[i*6+5]}trails2.geometry.attributes.position.needsUpdate=true}
  R.render(S,C);
  frames2++;const el=now-t0;
- if(el>2500&&frames2/el*1000<24&&PR>.85){PR=Math.max(.8,PR-.25);R.setPixelRatio(PR);frames2=0;t0=now}
+ if(el>2500&&frames2/el*1000<24&&PR>.85){PR=Math.max(.8,PR-.25);R.setPixelRatio(PR);comp.setSize(cv.clientWidth,cv.clientHeight);frames2=0;t0=now}
 }
 requestAnimationFrame(f);
 </script></body></html>
