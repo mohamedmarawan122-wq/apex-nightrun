@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX/09 (concept film)</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--ink:#e8e6e0;--ac:#ffb454;--dim:#8b8f98}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,sans-serif;overflow-x:hidden}
+nav{position:fixed;inset:0 0 auto;z-index:60;display:flex;justify-content:space-between;align-items:center;padding:20px 34px;mix-blend-mode:difference}
+nav .logo{font-family:Oswald;font-weight:700;font-size:19px;letter-spacing:.14em}
+nav button{background:none;border:1px solid #ffffff55;color:#fff;font:inherit;font-size:11px;letter-spacing:.22em;padding:9px 16px;cursor:pointer;text-transform:uppercase;border-radius:99px}
+.hero{position:relative;height:100svh;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.12);will-change:transform}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#07080a66,#07080a22 40%,#07080a)}
+.beam{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 78%,#ffb4542e,transparent 70%);opacity:0;transition:opacity .8s;pointer-events:none}
+.beam.on{opacity:1}
+.hero .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;z-index:3}
+.hero h1{font-family:Oswald;font-weight:700;font-size:clamp(58px,11vw,180px);line-height:.94;text-transform:uppercase;letter-spacing:.02em}
+.hero h1 span{color:var(--ac)}
+.kick{font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:#ffffffaa}
+.hero .sub2{margin-top:18px;color:#ffffffbb;font-size:14px;max-width:440px;line-height:1.6}
+.beamrow{position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:14px;z-index:4}
+.beamrow button{background:#ffffff14;border:1px solid #ffffff44;color:#fff;font:inherit;font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:11px 20px;border-radius:99px;cursor:pointer;backdrop-filter:blur(6px)}
+.beamrow button.on{background:var(--ac);border-color:var(--ac);color:#1d130a;font-weight:700}
+/* drive chapters */
+.drive{position:relative;height:340svh}
+.stage2{position:sticky;top:0;height:100svh;overflow:hidden}
+.stage2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;will-change:transform}
+.stage2 img.on{opacity:1}
+.stage2::after{content:"";position:absolute;inset:0;background:linear-gradient(#07080a88,#07080a33 45%,#07080add)}
+.chap{position:absolute;left:6vw;bottom:12svh;z-index:3;max-width:520px}
+.chap .num{font-family:Oswald;font-weight:300;font-size:15px;letter-spacing:.4em;color:var(--ac)}
+.chap h2{font-family:Oswald;font-weight:700;font-size:clamp(34px,5.4vw,72px);text-transform:uppercase;line-height:1;margin:8px 0 12px}
+.chap p{color:#d8d5cc;font-size:14px;line-height:1.6}
+.hud{position:absolute;right:6vw;bottom:12svh;z-index:3;text-align:right}
+.hud .spd{font-family:Oswald;font-weight:700;font-size:clamp(48px,7vw,96px);line-height:1;color:var(--ac);font-variant-numeric:tabular-nums}
+.hud .u{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:#ffffff99}
+.hud .bar{margin-top:10px;width:150px;height:2px;background:#ffffff2a;margin-left:auto}
+.hud .bar i{display:block;height:100%;background:var(--ac);width:0}
+.strip{border-block:1px solid #ffffff1a;padding:14px 0;overflow:hidden;white-space:nowrap}
+.strip div{display:inline-block;animation:mq 22s linear infinite;font-family:Oswald;font-weight:500;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#ffffff77}
+.strip span{margin:0 26px}.strip i{color:var(--ac);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding:110px 6vw;max-width:1200px;margin:0 auto}
+h2.sec{font-family:Oswald;font-weight:700;font-size:clamp(32px,4.6vw,60px);text-transform:uppercase;line-height:1;margin-bottom:14px}
+h2.sec span{color:var(--ac)}
+.sub{color:var(--dim);font-size:14px;max-width:520px;line-height:1.65}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:48px}
+.spec{background:#0e1013;border:1px solid #ffffff12;border-radius:16px;padding:22px 18px}
+.spec b{font-family:Oswald;font-size:clamp(22px,2.6vw,34px);font-weight:700;color:var(--ac);display:block}
+.spec span{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);display:block;margin-top:8px;line-height:1.6}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.panel{background:#0e1013;border:1px solid #ffffff14;border-radius:22px;padding:36px 32px}
+.panel h3{font-family:Oswald;font-size:24px;text-transform:uppercase}
+.panel .note{font-size:11px;color:var(--ac);letter-spacing:.1em;text-transform:uppercase;line-height:1.7;margin:10px 0 18px}
+.panel label{display:block;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);margin:14px 0 7px}
+.panel input,.panel select{width:100%;background:#07080a;border:1px solid #ffffff22;color:var(--ink);font:inherit;font-size:14px;padding:12px 13px;border-radius:10px;outline:none}
+.panel input:focus{border-color:var(--ac)}
+.panel .go{width:100%;margin-top:22px;background:var(--ac);color:#1d130a;border:0;font:inherit;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:12px;padding:15px;border-radius:99px;cursor:pointer}
+.done{text-align:center;padding:12px 0}
+.done .big{font-family:Oswald;font-weight:700;font-size:28px;text-transform:uppercase}
+.done p{color:var(--dim);font-size:13px;margin-top:12px;line-height:1.6}
+footer{border-top:1px solid #ffffff12;padding:34px 6vw;display:flex;justify-content:space-between;color:var(--dim);font-size:11px;letter-spacing:.2em;text-transform:uppercase;flex-wrap:wrap;gap:10px}
+@media(max-width:820px){.specs{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.chap{left:6vw;right:6vw;bottom:16svh}.hud{top:14svh;bottom:auto}}
+</style></head><body>
+<nav><div class="logo">APEX/09</div><button onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">Test drive (demo)</button></nav>
+<header class="hero" id="hero">
+<img id="heroImg" src="https://images.pexels.com/photos/30351085/pexels-photo-30351085.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Night mountain road light trails">
+<div class="beam" id="beam"></div>
+<div class="mid">
+<div>
+<div class="kick">Concept grand tourer · design study</div>
+<h1>Night<br><span>run.</span></h1>
+<p class="sub2">A demo film-site for a fictional car. Scroll to drive the pass. Nothing here is a real vehicle or event.</p>
+</div>
+</div>
+<div class="beamrow"><button id="beamBtn">High beams: off</button></div>
+</header>
+<div class="strip"><div id="mq"></div></div>
+<div class="drive" id="drive">
+<div class="stage2">
+<img data-c="0" class="on" src="https://images.pexels.com/photos/30351085/pexels-photo-30351085.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
+<img data-c="1" src="https://images.pexels.com/photos/34890488/pexels-photo-34890488.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
+<img data-c="2" src="https://images.pexels.com/photos/27692129/pexels-photo-27692129.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
+<div class="chap" id="chap">
+<div class="num" id="cnum">CHAPTER 01 / 03</div>
+<h2 id="cttl">The pass</h2>
+<p id="ctxt">Light trails over the ridge. The road opens and the night does the rest.</p>
+</div>
+<div class="hud">
+<div class="spd"><span id="spd">0</span></div>
+<div class="u">km/h · scroll speed</div>
+<div class="bar"><i id="barfill"></i></div>
+</div>
+</div>
+</div>
+<section>
+<h2 sec class="sec">Built for <span>altitude.</span></h2>
+<p class="sub">Concept numbers for a fictional car. Every figure is illustrative, invented for this design study.</p>
+<div class="specs">
+<div class="spec"><b>2.9s</b><span>0-100, illustrative</span></div>
+<div class="spec"><b>510hp</b><span>Concept output</span></div>
+<div class="spec"><b>1,380kg</b><span>Illustrative weight</span></div>
+<div class="spec"><b>Demo</b><span>Not a real vehicle</span></div>
+</div>
+</section>
+<section class="split" id="book">
+<div>
+<h2 class="sec">Book the <span>pass.</span></h2>
+<p class="sub">A working test-drive booking interaction, simulated end to end. Use made-up details: nothing is saved, sent or scheduled.</p>
+</div>
+<div class="panel" id="panel">
+<h3>Test drive</h3>
+<div class="note">Demo booking. Made-up details only - nothing is saved or sent.</div>
+<form id="form">
+<label>Name</label><input autocomplete="off" placeholder="Made-up name">
+<label>Chapter</label><select><option>The pass</option><option>The fog</option><option>The descent</option></select>
+<label>Phone</label><input autocomplete="off" placeholder="Made-up number">
+<button class="go" type="submit">Book (demo)</button>
+</form>
+</div>
+</section>
+<footer><span>APEX/09 - concept film site</span><span>Design study / demo</span><span>No real car</span></footer>
+<script>
+/* high beams */
+const beam=document.getElementById('beam'),bb=document.getElementById('beamBtn');
+bb.onclick=()=>{beam.classList.toggle('on');const on=beam.classList.contains('on');
+bb.textContent='High beams: '+(on?'on':'off');bb.classList.toggle('on',on)};
+/* hero parallax on scroll */
+const heroImg=document.getElementById('heroImg');
+/* drive chapters */
+const drive=document.getElementById('drive'),imgs=[...document.querySelectorAll('.stage2 img')];
+const CH=[['CHAPTER 01 / 03','The pass','Light trails over the ridge. The road opens and the night does the rest.'],
+['CHAPTER 02 / 03','The fog','Headlights cut the mist. The world shrinks to the next corner.'],
+['CHAPTER 03 / 03','The descent','Hairpins from above. The run ends where the valley starts.']];
+const cnum=document.getElementById('cnum'),cttl=document.getElementById('cttl'),ctxt=document.getElementById('ctxt');
+let curC=0;
+/* speed from scroll velocity */
+const spdEl=document.getElementById('spd'),bar=document.getElementById('barfill');
+let lastY=scrollY,lastT=performance.now(),spd=0;
+function onScroll(){
+const y=scrollY;
+heroImg.style.transform=`scale(1.12) translateY(${Math.min(y*.18,120)}px)`;
+const r=drive.getBoundingClientRect();
+const total=r.height-innerHeight;
+const f=Math.min(1,Math.max(0,-r.top/total));
+const c=Math.min(2,Math.floor(f*3));
+if(c!==curC){curC=c;imgs.forEach((im,i)=>im.classList.toggle('on',i===c));
+[cnum.textContent,cttl.textContent,ctxt.textContent]=CH[c];}
+const now=performance.now(),dt=Math.max(1,now-lastT);
+const v=Math.abs(y-lastY)/dt*1000; // px/s
+lastY=y;lastT=now;
+const target=Math.min(320,Math.round(v/8));
+spd+=(target-spd)*.25;
+spdEl.textContent=spd;
+bar.style.width=Math.min(100,spd/3.2)+'%';}
+addEventListener('scroll',onScroll,{passive:true});
+setInterval(()=>{spd=Math.max(0,Math.round(spd*.86));spdEl.textContent=spd;bar.style.width=Math.min(100,spd/3.2)+'%'},120);
+onScroll();
+/* marquee */
+document.getElementById('mq').innerHTML=('<span>APEX/09</span><i>·</i><span>NIGHT RUN</span><i>·</i><span>CONCEPT FILM</span><i>·</i><span>DEMO ONLY</span><i>·</i>').repeat(4);
+/* booking */
+document.getElementById('form').onsubmit=e=>{e.preventDefault();
+document.getElementById('panel').innerHTML=`<div class="done"><div class="big">See you at dawn.</div><p>This was a demo booking for a fictional car. Nothing was saved, sent or scheduled.</p></div>`};
+</script></body></html>
